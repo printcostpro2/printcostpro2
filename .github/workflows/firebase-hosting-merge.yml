@@ -26,17 +26,22 @@ jobs:
         run: |
           set -euo pipefail
           test -s y/index.html
-          test "$(wc -c < y/index.html)" -gt 600000
-          grep -q 'printcost-shared-anonymous-sync' y/index.html
-          grep -q 'signInAnonymously' y/index.html
-          grep -q "documentId == 'shared'" y/index.html
-          grep -q 'printcost-minimal-firebase-settings-ui' y/index.html
-          grep -q 'printcost-firebase-config-autorestore' y/index.html
-          if grep -q 'id="cloud-email"' y/index.html || grep -q 'id="cloud-password"' y/index.html; then
-            echo "Obsolete email/password sync controls found."
+          test "$(wc -c < y/index.html)" -gt 250000
+          grep -q '<title>PrintCost Pro' y/index.html
+          grep -q 'function navigateTo' y/index.html
+          grep -q 'id="firebase-json-input"' y/index.html
+          grep -q 'id="calc-sale-price"' y/index.html
+          grep -q 'id: "p20"' y/index.html
+          grep -q 'rel="manifest"' y/index.html
+          grep -q 'serviceWorker' y/index.html
+          test -s y/manifest.webmanifest
+          test -s y/service-worker.js
+          test -s y/icons/icon-192.png
+          test -s y/icons/icon-512.png
+          if grep -Eq 'AIzaSy[A-Za-z0-9_-]{20,}' y/index.html; then
+            echo "Hard-coded Firebase API key found."
             exit 1
           fi
-          test "$(grep -o '"id":"bsd2026-' y/index.html | wc -l)" -eq 36
           python3 - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
@@ -63,7 +68,7 @@ jobs:
           if count < 4: raise SystemExit("Unexpectedly few application scripts.")
           PY
           for f in /tmp/printcost-*.js; do node --check "$f"; done
-          echo "Source verified: 36 printers, anonymous shared sync and all inline JS syntax valid."
+          echo "Source verified: PrintCost Pro 1.4.1, 20 demo printers, blank Firebase configuration and all inline JS syntax valid."
 
       - name: Add the current privacy policy
         shell: bash
@@ -101,9 +106,6 @@ jobs:
             const browser=await chromium.launch({headless:true});
             const context=await browser.newContext({viewport:{width:1600,height:1100}});
             const page=await context.newPage();
-            const pass='PrintCost-Live-Smoke-2026', salt='live-smoke-test';
-            const hash=crypto.createHash('sha256').update(salt+':'+pass).digest('hex');
-            await page.addInitScript(({salt,hash})=>localStorage.setItem('printcost_app_access_v1',JSON.stringify({salt,hash,version:1})),{salt,hash});
             const errors=[],consoleErrors=[],failed=[],bad=[];
             page.on('pageerror',e=>errors.push(String(e)));
             page.on('console',m=>{if(m.type()==='error')consoleErrors.push(m.text())});
@@ -112,11 +114,9 @@ jobs:
             const response=await page.goto('https://printcostpro2-b0737.web.app/?smoke='+Date.now(),{waitUntil:'domcontentloaded',timeout:60000});
             await page.waitForTimeout(6000);
             if(response.status()!==200)throw new Error('HTTP '+response.status());
-            await page.locator('#app-unlock-password').fill(pass);
-            await page.locator('#app-lock-screen button[type=submit]').click();
-            await page.waitForFunction(()=>document.getElementById('app-lock-screen').classList.contains('hidden'));
+            await page.waitForSelector('#nav-dashboard',{timeout:30000});
             const printers=await page.evaluate(()=>JSON.parse(localStorage.getItem('printcost_printers')||'[]').length);
-            if(printers!==36)throw new Error('Se cargaron '+printers+' impresoras, se esperaban 36');
+            if(printers!==20)throw new Error('Se cargaron '+printers+' impresoras, se esperaban 20');
             const views=[['dashboard','nav-dashboard'],['catalog','nav-catalog'],['comparator','nav-comparator'],['quotes','nav-quotes'],['consumables','nav-consumables'],['top10','nav-top10'],['manualCalc','nav-manualCalc'],['tcoSim','nav-tcoSim'],['settings','nav-settings']];
             for(const [view,nav] of views){
               await page.locator('#'+nav).click();
@@ -124,12 +124,12 @@ jobs:
             }
             await page.locator('#nav-catalog').click();
             const pages=await page.locator('#catalog-pagination button').count();
-            if(pages!==6||await page.locator('#catalog-grid>*').count()!==6)throw new Error('Catálogo/paginación incorrectos');
+            if(pages!==4||await page.locator('#catalog-grid>*').count()!==6)throw new Error('Catálogo/paginación incorrectos');
             await page.locator('#catalog-pagination button').nth(1).click();
             await page.locator('#nav-comparator').click();
-            if(await page.locator('#comp-select-0 option').count()<37)throw new Error('Comparador incompleto');
+            if(await page.locator('#comp-select-0 option').count()<21)throw new Error('Comparador incompleto');
             await page.locator('#nav-manualCalc').click();
-            if(await page.locator('#calc-printer-select option').count()<37)throw new Error('Calculadora incompleta');
+            if(await page.locator('#calc-printer-select option').count()<21)throw new Error('Calculadora incompleta');
             await page.locator('#nav-settings').click();
             if(!await page.locator('#firebase-json-input').count())throw new Error('Falta configuración de Firebase');
             await page.locator('button[onclick="openAddPrinterModal()"]').first().click();
