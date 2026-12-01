@@ -61,10 +61,10 @@
 
         /* Android / PWA: ocupar el área disponible sin invadir cámara ni barras del sistema. */
         :root { color-scheme: light; }
-        html { min-height: 100%; width: 100%; overflow-x: hidden; scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 12px); scroll-padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
-        body { box-sizing: border-box; width: 100%; min-height: 100vh; min-height: 100dvh; height: auto !important; overflow-x: hidden; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+        html { min-height: 100%; width: 100%; overflow-x: hidden; scroll-padding-top: 12px; scroll-padding-bottom: 12px; }
+        body { box-sizing: border-box; width: 100%; min-height: 100vh; min-height: 100dvh; height: auto !important; overflow-x: hidden; padding-top: 0; padding-bottom: 0; }
         *, *::before, *::after { box-sizing: border-box; }
-        header.sticky { top: env(safe-area-inset-top, 0px); }
+        header.sticky { top: 0; }
         main { min-width: 0; padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)) !important; }
         input, select, textarea, button { max-width: 100%; }
         img, canvas, svg { max-width: 100%; }
@@ -82,8 +82,15 @@
             .fixed.inset-0 { padding-top: calc(12px + env(safe-area-inset-top, 0px)); padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
         }
         @media (display-mode: standalone) {
-            body { min-height: 100dvh; }
-            header.sticky { top: env(safe-area-inset-top, 0px); }
+            body { min-height: 100dvh; padding-top: 0; padding-bottom: 0; }
+            header.sticky { top: 0; }
+        }
+        /* En iPhone/iPad conservamos la protección de la zona de cámara y barras. */
+        @supports (-webkit-touch-callout: none) {
+            @media (display-mode: standalone) {
+                body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+                header.sticky { top: env(safe-area-inset-top, 0px); }
+            }
         }
         body { font-family: 'Inter', sans-serif; }
         .custom-scrollbar::-webkit-scrollbar {
