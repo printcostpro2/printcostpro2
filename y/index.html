@@ -93,6 +93,16 @@
             .no-print { display: none !important; }
         }
     </style>
+
+    <!-- PrintCost Pro PWA: instalación nativa desde Chrome / Android -->
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="PrintCost Pro">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+
 </head>
 <body class="h-full flex flex-col text-slate-800 antialiased selection:bg-brand-500 selection:text-white">
 
@@ -5896,5 +5906,20 @@ service cloud.firestore {
     });
 })();
 </script>
+
+    <!-- PrintCost Pro PWA: registro del service worker; sin botones ni interceptar el menú de Chrome -->
+    <script id="printcost-pwa-bootstrap">
+    (function () {
+      if (!('serviceWorker' in navigator)) return;
+      if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/service-worker.js', { scope: '/' })
+          .catch(function (error) {
+            console.warn('PrintCost Pro: no se pudo registrar el service worker PWA:', error);
+          });
+      }, { once: true });
+    })();
+    </script>
+
 </body>
 </html>
