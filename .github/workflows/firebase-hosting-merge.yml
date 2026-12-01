@@ -38,6 +38,9 @@ jobs:
           test -s y/service-worker.js
           test -s y/icons/icon-192.png
           test -s y/icons/icon-512.png
+          test -s y/icons/printcost-pro-192-v2.png
+          test -s y/icons/printcost-pro-512-v2.png
+          test -s y/icons/printcost-pro-v2.svg
           if grep -Eq 'AIzaSy[A-Za-z0-9_-]{20,}' y/index.html; then
             echo "Hard-coded Firebase API key found."
             exit 1

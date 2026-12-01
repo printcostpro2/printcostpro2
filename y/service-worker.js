@@ -1,12 +1,14 @@
 /* PrintCost Pro PWA service worker */
 'use strict';
 
-const CACHE_NAME = 'printcost-pro-pwa-v2';
+const CACHE_NAME = 'printcost-pro-pwa-v3';
 const PRECACHE_URLS = [
   '/',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
+  '/icons/printcost-pro-192-v2.png',
+  '/icons/printcost-pro-512-v2.png',
   '/icons/printcost-pro-v2.svg'
 ];
 
